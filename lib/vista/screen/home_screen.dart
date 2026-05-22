@@ -42,9 +42,39 @@ class HomeScreen extends StatelessWidget {
             children: [
               Padding(
                 padding: EdgeInsets.all(16),
-                child: Text(
-                    "SALDO: Bs${provider.saldo.toStringAsFixed(2)}",
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.account_balance_wallet,
+                          size: 32,
+                          color: Colors.blue[700],
+                        ),
+                        SizedBox(width: 12),
+                        Text(
+                          "Saldo disponible",
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.blue[700],
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      "Bs${provider.saldo.toStringAsFixed(2)}",
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: provider.saldo >= 0
+                            ? Colors.green[700]
+                            : Colors.red[700],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: () => provider.loadMovimientos(),
@@ -56,20 +86,23 @@ class HomeScreen extends StatelessWidget {
                       return MovimientoCard(
                         movimiento: movimiento,
                         onDelete: () => provider.deleteMovimiento(movimiento),
-                        onEdit: () => _navigateToEditMovimiento(context, movimiento, provider),
+                        onEdit: () => _navigateToEditMovimiento(
+                          context,
+                          movimiento,
+                          provider,
+                        ),
                       );
                     },
                   ),
                 ),
-              )
-            ]
+              ),
+            ],
           );
-
         },
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _navigateToAddMovimiento(context),
-        child: Icon(Icons.add,color: Colors.white),
+        child: Icon(Icons.add, color: Colors.white),
         backgroundColor: Colors.blue[700],
       ),
     );
@@ -107,10 +140,16 @@ class HomeScreen extends StatelessWidget {
     }
   }
 
-  void _navigateToEditMovimiento(BuildContext context, Movimiento movimiento, MovimientoProvider provider) async {
+  void _navigateToEditMovimiento(
+    BuildContext context,
+    Movimiento movimiento,
+    MovimientoProvider provider,
+  ) async {
     final result = await Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => AddMovimientoScreen(movimiento: movimiento)),
+      MaterialPageRoute(
+        builder: (context) => AddMovimientoScreen(movimiento: movimiento),
+      ),
     );
     if (result == true) {
       provider.loadMovimientos();
